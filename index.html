@@ -1,1 +1,447 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dilema Sila: Apa Sila-mu hari ini?</title>
+  <meta name="description" content="Situasi sehari-hari, satu pilihan sikap di tiap situasi. Lihat sila mana yang paling sering kamu hidupi, lalu bandingkan dengan pilihan orang lain.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F4EFE4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14110E" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Dilema Sila: Apa Sila-mu hari ini?">
+  <meta property="og:description" content="Pilih sikapmu di situasi sehari-hari dan lihat kristal sila-mu terbentuk.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
 
+  <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
+
+  <!-- Atur tema sebelum halaman digambar (mencegah kilatan terang/gelap) -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('dilema-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..900&family=Instrument+Sans:wght@400..600&family=Space+Mono:wght@400;700&display=swap">
+
+  <link rel="stylesheet" href="./assets/css/tokens.css">
+  <link rel="stylesheet" href="./assets/css/base.css">
+  <link rel="stylesheet" href="./assets/css/components.css">
+
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+
+<body data-route="mulai">
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#/mulai" aria-label="Dilema Sila, ke halaman awal">
+        <svg class="icon brand__mark" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#brand-mark"/></svg>
+        <span class="brand__name">Dilema <em>Sila</em></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Navigasi utama">
+        <ul class="site-nav__list">
+          <li>
+            <a class="site-nav__link" href="#/mulai" data-route="mulai">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-play"/></svg>
+              <span>Mulai</span>
+            </a>
+          </li>
+          <li>
+            <a class="site-nav__link" href="#/skenario" data-route="skenario">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-cards"/></svg>
+              <span>Skenario</span>
+            </a>
+          </li>
+          <li>
+            <a class="site-nav__link" href="#/hasil" data-route="hasil">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-bars"/></svg>
+              <span>Hasil</span>
+            </a>
+          </li>
+          <li>
+            <a class="site-nav__link" href="#/usulkan" data-route="usulkan">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-chat-plus"/></svg>
+              <span>Usulkan</span>
+            </a>
+          </li>
+          <li>
+            <a class="site-nav__link" href="#/tentang" data-route="tentang">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-info"/></svg>
+              <span>Tentang</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <button type="button" class="btn-icon theme-toggle" id="theme-toggle" aria-label="Mode gelap" aria-pressed="false">
+        <svg class="icon icon--moon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-moon"/></svg>
+        <svg class="icon icon--sun" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-sun"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="mode-banner" id="mode-banner" role="status" hidden>
+    Mode demo: server belum terhubung. Pilihan dan komentarmu hanya tersimpan di browser ini.
+  </p>
+  <noscript>
+    <p class="mode-banner">Situs ini butuh JavaScript untuk menampilkan skenario dan menyimpan pilihanmu.</p>
+  </noscript>
+
+  <main id="main" class="container layout" tabindex="-1">
+
+    <div class="views">
+
+      <!-- ============ MULAI ============ -->
+      <section class="view" id="view-mulai" data-view="mulai" aria-labelledby="hero-title">
+        <p class="eyebrow">Tanpa nilai benar atau salah</p>
+        <h1 class="hero-title view-title" id="hero-title" tabindex="-1">
+          <span class="hero-title__line">Apa</span>
+          <span class="hero-title__line"><span class="hero-accent">Sila</span>-mu?</span>
+        </h1>
+        <p class="lede">
+          Situasi yang rasanya pernah kamu alami: grup keluarga yang ramai hoaks, kerja kelompok yang timpang,
+          antrean yang diserobot, rapat RT soal kas. Di tiap situasi kamu memilih satu sikap, dan kristal di samping
+          pelan-pelan berubah mengikuti pilihanmu.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" id="btn-start" href="#/skenario">
+            <span>Mulai bermain</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-arrow-right"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#/hasil">Lihat hasil semua orang</a>
+        </div>
+
+        <dl class="stat-strip" aria-label="Ringkasan data">
+          <div class="stat"><dt>Skenario</dt><dd class="mono" data-stat="skenario">0</dd></div>
+          <div class="stat"><dt>Pilihan terkumpul</dt><dd class="mono" data-stat="vote">0</dd></div>
+          <div class="stat"><dt>Alasan ditulis</dt><dd class="mono" data-stat="komentar">0</dd></div>
+        </dl>
+
+        <ol class="steps" aria-label="Cara bermain">
+          <li><div><strong>Baca situasinya.</strong> Bayangkan kamu benar-benar ada di sana.</div></li>
+          <li><div><strong>Pilih sikap yang paling mirip dirimu,</strong> bukan yang paling terdengar benar.</div></li>
+          <li><div><strong>Intip pilihan orang lain</strong> dan tinggalkan alasanmu kalau mau.</div></li>
+        </ol>
+      </section>
+
+      <!-- ============ SKENARIO ============ -->
+      <section class="view" id="view-skenario" data-view="skenario" aria-labelledby="skenario-heading" hidden>
+        <h1 class="sr-only view-title" id="skenario-heading" tabindex="-1">Skenario dilema</h1>
+
+        <div class="progress">
+          <p class="progress__text mono" id="progress-text">Skenario 1 dari 5</p>
+          <div class="progress__track" role="progressbar" aria-labelledby="progress-text"
+               aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+            <span class="progress__fill" id="progress-fill"></span>
+          </div>
+        </div>
+
+        <div class="state-msg" id="skenario-state" role="status" hidden></div>
+
+        <article class="scenario-card" id="scenario-card" aria-busy="true">
+          <p class="scenario-card__num mono" id="scenario-num">Dilema 1</p>
+          <h2 class="scenario-card__title" id="scenario-title" tabindex="-1">Memuat skenario…</h2>
+          <p class="scenario-card__context" id="scenario-context"></p>
+
+          <form class="choices" id="choices-form" novalidate>
+            <fieldset class="choices__set" id="choices-set">
+              <legend class="choices__legend">Sikap mana yang paling mungkin kamu ambil?</legend>
+              <div class="choices__list" id="choices-list"></div>
+            </fieldset>
+            <p class="field-error" id="choice-error" role="alert"></p>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btn-vote">
+                <span>Kunci pilihanku</span>
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-check"/></svg>
+              </button>
+            </div>
+            <p class="form-status" id="vote-status" role="status"></p>
+          </form>
+        </article>
+
+        <div class="after-vote" id="after-vote" hidden>
+          <section class="panel" aria-labelledby="result-title">
+            <h3 id="result-title">Pilihan orang lain di skenario ini</h3>
+            <p class="panel__note" id="result-note"></p>
+            <ol class="bars" id="result-bars" aria-label="Sebaran pilihan"></ol>
+          </section>
+
+          <section class="comments" aria-labelledby="comments-title">
+            <h3 id="comments-title">Alasan orang lain</h3>
+            <ul class="comment-list" id="comment-list"></ul>
+
+            <form class="form" id="comment-form" novalidate>
+              <div class="field">
+                <label for="komentar-nama">Nama panggilan <span class="field__opt">(opsional)</span></label>
+                <input type="text" id="komentar-nama" name="nama" maxlength="40" autocomplete="nickname"
+                       aria-describedby="komentar-nama-hint">
+                <p class="field__hint" id="komentar-nama-hint">Kosongkan kalau ingin tampil sebagai Anonim.</p>
+              </div>
+
+              <div class="field">
+                <label for="komentar-alasan">Alasanmu <span class="field__req">(wajib diisi)</span></label>
+                <textarea id="komentar-alasan" name="alasan" rows="3" maxlength="280" required
+                          aria-describedby="komentar-alasan-hint komentar-alasan-error"></textarea>
+                <div class="field__meta">
+                  <p class="field__hint" id="komentar-alasan-hint">Ceritakan kenapa kamu memilih itu. Jangan menyerang pribadi orang lain.</p>
+                  <p class="counter mono" id="komentar-alasan-count">0/280</p>
+                </div>
+                <p class="field-error" id="komentar-alasan-error" role="alert"></p>
+              </div>
+
+              <div class="hp" aria-hidden="true">
+                <label>Jangan diisi <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-ghost" id="btn-komentar">
+                  <span>Kirim alasan</span>
+                  <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-send"/></svg>
+                </button>
+              </div>
+              <p class="form-status" id="komentar-status" role="status"></p>
+            </form>
+          </section>
+
+          <nav class="scenario-nav" aria-label="Pindah skenario">
+            <a class="btn btn-ghost" id="btn-prev" href="#/skenario/1">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-arrow-left"/></svg>
+              <span>Sebelumnya</span>
+            </a>
+            <a class="btn btn-primary" id="btn-next" href="#/skenario/2">
+              <span>Skenario berikutnya</span>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-arrow-right"/></svg>
+            </a>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ============ HASIL ============ -->
+      <section class="view" id="view-hasil" data-view="hasil" aria-labelledby="hasil-title" hidden>
+        <p class="eyebrow">Rekap sejauh ini</p>
+        <h1 class="page-title view-title" id="hasil-title" tabindex="-1">Hasil</h1>
+
+        <section class="panel" aria-labelledby="pribadi-title">
+          <h2 id="pribadi-title">Kristalmu</h2>
+          <p class="panel__note" id="personal-note">Kamu belum memilih apa pun. Mulai dari skenario pertama untuk membentuk kristalmu.</p>
+          <ol class="bars" id="personal-bars" aria-label="Komposisi sila dari pilihanmu"></ol>
+          <div class="cta-row cta-row--tight">
+            <a class="btn btn-primary" id="btn-continue" href="#/skenario">Lanjut bermain</a>
+            <button type="button" class="btn btn-ghost" id="btn-reset">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-refresh"/></svg>
+              <span>Ulangi dari awal</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="semua-title">
+          <h2 id="semua-title">Pilihan semua orang</h2>
+          <div class="state-msg" id="hasil-state" role="status" hidden></div>
+          <div class="hasil-list" id="hasil-list"></div>
+        </section>
+      </section>
+
+      <!-- ============ USULKAN ============ -->
+      <section class="view" id="view-usulkan" data-view="usulkan" aria-labelledby="usulkan-title" hidden>
+        <p class="eyebrow">Punya dilema sendiri?</p>
+        <h1 class="page-title view-title" id="usulkan-title" tabindex="-1">Usulkan dilema</h1>
+        <p class="lede">
+          Ceritakan situasi yang pernah bikin kamu berpikir dua kali. Usulanmu ditinjau dulu
+          sebelum dipakai sebagai skenario.
+        </p>
+
+        <form class="form form--page" id="usulan-form" novalidate>
+          <div class="field">
+            <label for="usulan-judul">Judul singkat <span class="field__req">(wajib diisi)</span></label>
+            <input type="text" id="usulan-judul" name="judul" maxlength="80" required
+                   aria-describedby="usulan-judul-hint usulan-judul-error">
+            <div class="field__meta">
+              <p class="field__hint" id="usulan-judul-hint">Contoh: Teman Minta Contekan.</p>
+              <p class="counter mono" id="usulan-judul-count">0/80</p>
+            </div>
+            <p class="field-error" id="usulan-judul-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="usulan-konteks">Ceritakan situasinya <span class="field__req">(wajib diisi)</span></label>
+            <textarea id="usulan-konteks" name="konteks" rows="4" maxlength="300" required
+                      aria-describedby="usulan-konteks-hint usulan-konteks-error"></textarea>
+            <div class="field__meta">
+              <p class="field__hint" id="usulan-konteks-hint">Siapa yang terlibat dan apa yang membuatnya sulit?</p>
+              <p class="counter mono" id="usulan-konteks-count">0/300</p>
+            </div>
+            <p class="field-error" id="usulan-konteks-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="usulan-pilihan">Pilihan sikap <span class="field__req">(wajib diisi)</span></label>
+            <textarea id="usulan-pilihan" name="pilihan_ringkas" rows="4" maxlength="300" required
+                      aria-describedby="usulan-pilihan-hint usulan-pilihan-error"></textarea>
+            <div class="field__meta">
+              <p class="field__hint" id="usulan-pilihan-hint">Tulis 2 sampai 4 pilihan sikap, satu baris untuk tiap pilihan.</p>
+              <p class="counter mono" id="usulan-pilihan-count">0/300</p>
+            </div>
+            <p class="field-error" id="usulan-pilihan-error" role="alert"></p>
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label>Jangan diisi <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btn-usulan">
+              <span>Kirim usulan</span>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#icon-send"/></svg>
+            </button>
+          </div>
+          <p class="form-status" id="usulan-status" role="status"></p>
+        </form>
+      </section>
+
+      <!-- ============ TENTANG ============ -->
+      <section class="view" id="view-tentang" data-view="tentang" aria-labelledby="tentang-title" hidden>
+        <p class="eyebrow">Tentang proyek ini</p>
+        <h1 class="page-title view-title" id="tentang-title" tabindex="-1">Bukan tes, hanya cermin kecil</h1>
+
+        <div class="prose">
+          <p>
+            Pancasila sering terasa jauh karena hanya muncul di upacara dan buku pelajaran. Padahal lima sila itu
+            diuji di hal-hal kecil: cara kita menegur paman di grup WhatsApp, membagi tugas kelompok, atau
+            memutuskan kas RT. Proyek ini mengajakmu berhenti sebentar di situasi seperti itu.
+          </p>
+
+          <h2>Lima sila, lima kecenderungan</h2>
+          <ol class="sila-list">
+            <li data-sila="1">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#sila-1"/></svg>
+              <div><strong>Ketuhanan Yang Maha Esa</strong>Menghormati keyakinan, termasuk yang berbeda dari milikmu.</div>
+            </li>
+            <li data-sila="2">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#sila-2"/></svg>
+              <div><strong>Kemanusiaan yang Adil dan Beradab</strong>Mendahulukan martabat orang yang ada di depanmu.</div>
+            </li>
+            <li data-sila="3">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#sila-3"/></svg>
+              <div><strong>Persatuan Indonesia</strong>Menjaga agar perbedaan tidak memecah, dari grup keluarga sampai gang sempit.</div>
+            </li>
+            <li data-sila="4">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#sila-4"/></svg>
+              <div><strong>Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan</strong>Memutuskan bersama lewat bicara dan mendengar.</div>
+            </li>
+            <li data-sila="5">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#sila-5"/></svg>
+              <div><strong>Keadilan Sosial bagi Seluruh Rakyat Indonesia</strong>Memastikan beban dan manfaat terbagi dengan adil.</div>
+            </li>
+          </ol>
+
+          <h2>Cara membaca kristalmu</h2>
+          <p>
+            Setiap pilihan sikap di skenario dikaitkan dengan satu sila. Semakin sering kamu memilih sikap yang
+            terkait sila tertentu, semakin besar bagian kristal itu. Ini bukan penilaian dan bukan tes
+            kepribadian. Satu sikap yang sama sering bisa dibela dari beberapa sila sekaligus, jadi anggap hasilnya
+            bahan ngobrol, bukan vonis.
+          </p>
+
+          <h2>Data dan privasi</h2>
+          <p>
+            Browsermu diberi kode acak supaya satu skenario hanya bisa kamu pilih sekali. Tidak ada akun dan
+            tidak ada data pribadi yang diminta. Nama panggilan bersifat opsional, dan alasan yang kamu kirim
+            tampil untuk semua pengunjung, jadi jangan menulis nomor telepon, alamat, atau hal pribadi lain.
+          </p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ============ KRISTAL (persisten di semua rute yang relevan) ============ -->
+    <aside class="crystal-panel" id="crystal-panel" aria-labelledby="crystal-title">
+      <h2 class="crystal-panel__title" id="crystal-title">Kristal sila-mu</h2>
+
+      <div class="crystal-stage" id="crystal-stage" data-ready="false">
+        <canvas class="crystal-stage__canvas" id="crystal-canvas" aria-hidden="true"></canvas>
+
+        <svg class="crystal-stage__fallback" id="crystal-fallback" viewBox="0 0 320 320" aria-hidden="true" focusable="false">
+          <g class="facet" data-sila="1">
+            <polygon points="160,160 160,30 283.6,119.8"/>
+            <use href="./assets/img/icons.svg#sila-1" x="186" y="81" width="36" height="36"/>
+          </g>
+          <g class="facet" data-sila="2">
+            <polygon points="160,160 283.6,119.8 236.4,265.2"/>
+            <use href="./assets/img/icons.svg#sila-2" x="213" y="165" width="36" height="36"/>
+          </g>
+          <g class="facet" data-sila="3">
+            <polygon points="160,160 236.4,265.2 83.6,265.2"/>
+            <use href="./assets/img/icons.svg#sila-3" x="142" y="217" width="36" height="36"/>
+          </g>
+          <g class="facet" data-sila="4">
+            <polygon points="160,160 83.6,265.2 36.4,119.8"/>
+            <use href="./assets/img/icons.svg#sila-4" x="71" y="165" width="36" height="36"/>
+          </g>
+          <g class="facet" data-sila="5">
+            <polygon points="160,160 36.4,119.8 160,30"/>
+            <use href="./assets/img/icons.svg#sila-5" x="98" y="81" width="36" height="36"/>
+          </g>
+        </svg>
+      </div>
+
+      <p class="sr-only" id="crystal-desc" aria-live="polite"></p>
+
+      <ol class="sila-legend" id="sila-legend" aria-label="Komposisi sila dari pilihanmu">
+        <li class="sila-item" data-sila="1">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#sila-1"/></svg>
+          <span class="sila-item__name">Ketuhanan</span>
+          <span class="sila-item__val mono">0%</span>
+          <span class="meter" aria-hidden="true"><span class="meter__fill"></span></span>
+        </li>
+        <li class="sila-item" data-sila="2">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#sila-2"/></svg>
+          <span class="sila-item__name">Kemanusiaan</span>
+          <span class="sila-item__val mono">0%</span>
+          <span class="meter" aria-hidden="true"><span class="meter__fill"></span></span>
+        </li>
+        <li class="sila-item" data-sila="3">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#sila-3"/></svg>
+          <span class="sila-item__name">Persatuan</span>
+          <span class="sila-item__val mono">0%</span>
+          <span class="meter" aria-hidden="true"><span class="meter__fill"></span></span>
+        </li>
+        <li class="sila-item" data-sila="4">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#sila-4"/></svg>
+          <span class="sila-item__name">Kerakyatan</span>
+          <span class="sila-item__val mono">0%</span>
+          <span class="meter" aria-hidden="true"><span class="meter__fill"></span></span>
+        </li>
+        <li class="sila-item" data-sila="5">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="./assets/img/icons.svg#sila-5"/></svg>
+          <span class="sila-item__name">Keadilan</span>
+          <span class="sila-item__val mono">0%</span>
+          <span class="meter" aria-hidden="true"><span class="meter__fill"></span></span>
+        </li>
+      </ol>
+    </aside>
+
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Proyek belajar bertema Pancasila. Alasan yang kamu kirim bersifat publik, jadi jangan menulis data pribadi.</p>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="./assets/js/main.js"></script>
+</body>
+</html>
