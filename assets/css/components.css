@@ -725,3 +725,7 @@ body[data-route="tentang"] .crystal-panel { display: none; }
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
+
+/* ---------- Tambahan untuk JS ---------- */
+.comment.is-pending { opacity: 0.7; }
+.state-msg .btn { margin-top: var(--space-3); }
