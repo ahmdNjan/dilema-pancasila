@@ -5,7 +5,7 @@
    Biarkan kosong untuk MODE DEMO (data hanya di browser ini).
    ============================================================ */
 export const CONFIG = {
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbzub6X-dFJOW7wuuz2RJdum433UNw1mf1hY46tHLaKAhXs1YOYqO56pLCI7cDCFT5kNlA/exec',
 
   CACHE_MAX_AGE_MS: 24 * 60 * 60 * 1000, // cache lokal dipakai maksimal 24 jam
   TIMEOUT_MS: 12000,                      // batas waktu satu permintaan
